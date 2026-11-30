@@ -90,3 +90,14 @@ Backported the [MDX loader fix](https://github.com/open-webui/open-webui/commit/
 The isolated comparison used both versions of the actual loader methods with the same installed LangChain text loader. Twelve MDX checks covered Docling, Tika, uppercase extensions and missing or generic MIME values. Ten control checks covered Markdown, PDF routing and the default loader. The synthetic content included Unicode and JSX. Remote extractor constructors were stubbed. All 23 frontend and 47 backend regressions passed in the isolated worktree. The patch touches document loader classification. The inference route and CPU request settings use their existing code paths.
 
 The next stable checkpoint is `926f826eaef6179c092a936eede6c7363e425975`. Additional evidence and deferred candidates are recorded in `.codex-runtime-check/upstream-maintenance-2026-11-26.json`. The monthly schedule review is due 9 December.
+
+## 30 November 2026 maintenance
+
+Upstream stable remains v0.13.5 at `926f826eaef6179c092a936eede6c7363e425975`. Reviewed the titles of 76 development commits from `2d4a3f622fd9303db5557801e000b3636e92c64d` to `2a01914ff0febe0fcbd8018b12da046a92f7fdec` and inspected selected diffs against the clean fork at `c5ab69daebe2f458dd265c6ffa1457075ef77dd8`.
+
+- The version counter now rounds decimal inputs before selecting a chat branch or a grouped model response. Direct checks of the two actual handlers reproduced the failure on the previous source and passed 13 navigation cases after the backport. Branches, attachments and zero-valued overrides were preserved in the synthetic histories. UI callbacks were stubbed. [Upstream fix](https://github.com/open-webui/open-webui/commit/28583a40a0b150a7656d647c7b1e88221d4b396b)
+- Batch and legacy embedding handlers now log their request bodies at DEBUG. Eight checks with a stubbed provider verified INFO suppression, DEBUG diagnostics, access checks, explicit and automatic backend selection, and unchanged payloads with zero CPU, seed and temperature options. The source comparison found only the two log calls changed. [Upstream fix](https://github.com/open-webui/open-webui/commit/9f7c08ff7f92188b792fcc179d08a20d3ef6c6c0)
+
+The backports were prepared on `codex/upstream-2026-11-30`. All 23 frontend and 47 backend fork regressions passed. The embedding probe verified forwarding with no live model or device measurement. Build and integration results are recorded in `.codex-runtime-check/upstream-maintenance-2026-11-30.json`.
+
+Deferred the shared connection cache and multi-block prompt changes for separate worker routing and inference compatibility checks. The next comparison starts at the same stable SHA and development SHA `2a01914ff0febe0fcbd8018b12da046a92f7fdec`. The monthly schedule review is due 9 December.
