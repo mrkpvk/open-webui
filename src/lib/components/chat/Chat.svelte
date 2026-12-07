@@ -2862,14 +2862,13 @@
 
 		if (history.currentId && history.messages[history.currentId].done == true) {
 			const responseMessage = history.messages[history.currentId];
-			responseMessage.done = false;
-			await tick();
-
-			const model = $models
-				.filter((m) => m.id === (responseMessage?.selectedModelId ?? responseMessage.model))
-				.at(0);
+			const model = ($models ?? []).find(
+				(m) => m.id === (responseMessage.selectedModelId ?? responseMessage.model)
+			);
 
 			if (model) {
+				responseMessage.done = false;
+				await tick();
 				await sendMessageSocket(
 					model,
 					createMessagesList(history, responseMessage.id),
@@ -2878,6 +2877,8 @@
 					_chatId,
 					{ continueResponse: true }
 				);
+			} else {
+				toast.error($i18n.t('Model not found'));
 			}
 		}
 	};
