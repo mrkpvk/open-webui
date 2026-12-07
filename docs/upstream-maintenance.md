@@ -101,3 +101,16 @@ Upstream stable remains v0.13.5 at `926f826eaef6179c092a936eede6c7363e425975`. R
 The backports were prepared on `codex/upstream-2026-11-30`. All 23 frontend and 47 backend fork regressions passed. The embedding probe verified forwarding with no live model or device measurement. Build and integration results are recorded in `.codex-runtime-check/upstream-maintenance-2026-11-30.json`.
 
 Deferred the shared connection cache and multi-block prompt changes for separate worker routing and inference compatibility checks. The next comparison starts at the same stable SHA and development SHA `2a01914ff0febe0fcbd8018b12da046a92f7fdec`. The monthly schedule review is due 9 December.
+
+## 7 December 2026 maintenance
+
+Stable remains v0.13.5 at `926f826eaef6179c092a936eede6c7363e425975`. Reviewed development commit titles from `2a01914ff0febe0fcbd8018b12da046a92f7fdec` through the 3 December check at `10bcc26d5b196e9170169d9d0e202ad003b396e1` (212 commits) and through `c4588285fd167c4b9fc0a42b56d3beeed2388b0a` (224 more). Resumed the two selected backports in `codex/upstream-2026-12-03`.
+
+- If Continue cannot find the reply's model, it now reports the problem before changing the reply's state. Seven focused comparisons of the chat handler used synthetic histories and a mocked send. The available-model cases dispatched the same selected model, branch, attachments and zero CPU, seed and temperature overrides. [Upstream fix](https://github.com/open-webui/open-webui/commit/bc40f60f6f13c679da5d1551eeccd0f4b92a9caa)
+- Failed uploads with a non-JSON response now include the HTTP status. Mocked responses verified HTML 413 and empty 503 errors, along with existing JSON errors, successful multipart uploads and status events. [Upstream fix](https://github.com/open-webui/open-webui/commit/e3651761a47cb4ea7aa26b73577303aa9733657a)
+
+All 23 frontend and 47 backend fork regressions passed. The focused frontend comparisons used Node fixtures with mocked browser or network events. The successful continuation comparison covers the handoff to inference, with no live model run for these frontend changes. Build results, exact hashes and separate API review evidence are in `.codex-runtime-check/upstream-maintenance-2026-12-07.json`.
+
+The Ollama compatibility converter drops several top-level sampling fields from chat-completions requests. It already passes the nested options used by the fork UI, and Benchmarks builds its own Ollama requests. Review the separate converter backport with live CPU API calls and check how saved model presets interact with explicit request options before integrating it. [Upstream API fix](https://github.com/open-webui/open-webui/commit/a4d385fff9f1cb35b45de73b75ef7104609d48e1)
+
+The next stable comparison starts at `926f826eaef6179c092a936eede6c7363e425975` and the next development comparison starts at `c4588285fd167c4b9fc0a42b56d3beeed2388b0a`. The monthly schedule review is due 9 December.
