@@ -382,6 +382,18 @@ def convert_payload_openai_to_ollama(openai_payload: dict) -> dict:
         ollama_options['stop'] = openai_payload.get('stop')
         ollama_payload['options'] = ollama_options
 
+    if openai_payload.get('max_completion_tokens') is not None:
+        ollama_options = ollama_payload.get('options', {})
+        ollama_options['num_predict'] = openai_payload['max_completion_tokens']
+        ollama_payload['options'] = ollama_options
+
+    # Explicit top-level API sampling values override values already in options.
+    for param in ('temperature', 'top_p', 'top_k', 'seed', 'frequency_penalty', 'presence_penalty'):
+        if openai_payload.get(param) is not None:
+            ollama_options = ollama_payload.get('options', {})
+            ollama_options[param] = openai_payload[param]
+            ollama_payload['options'] = ollama_options
+
     if 'metadata' in openai_payload:
         ollama_payload['metadata'] = openai_payload['metadata']
 

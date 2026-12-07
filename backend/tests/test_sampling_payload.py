@@ -76,6 +76,118 @@ def test_standard_chat_preserves_cpu_zero_seed_and_false_thinking(payload, apply
     assert 'num_predict' not in body
 
 
+def test_api_top_level_sampling_values_reach_ollama_without_nested_options(payload):
+    sampling = {
+        'temperature': 0.25,
+        'top_p': 0.75,
+        'top_k': 12,
+        'seed': 123,
+        'frequency_penalty': -0.5,
+        'presence_penalty': 0.5,
+    }
+    request = {'model': 'local-model', 'messages': [], **sampling}
+    before = copy.deepcopy(request)
+    body = payload.convert_payload_openai_to_ollama(request)
+    assert body['options'] == sampling
+    assert all(param not in body for param in sampling)
+    assert request == before
+
+
+def test_api_sampling_overrides_mixed_options_without_losing_cpu_settings(payload):
+    request = {
+        'model': 'local-model',
+        'messages': [],
+        'temperature': 0,
+        'top_p': 0.25,
+        'top_k': 8,
+        'seed': 0,
+        'frequency_penalty': -0.25,
+        'presence_penalty': 0.25,
+        'options': {
+            'temperature': 0.8,
+            'top_p': 0.9,
+            'top_k': 40,
+            'seed': 99,
+            'frequency_penalty': 1,
+            'presence_penalty': 1,
+            'num_gpu': 0,
+            'num_thread': 1,
+            'num_ctx': 2048,
+            'repeat_penalty': 1.1,
+        },
+    }
+    before = copy.deepcopy(request)
+    body = payload.convert_payload_openai_to_ollama(request)
+    assert body['options'] == {
+        **request['options'],
+        **{
+            key: request[key]
+            for key in ('temperature', 'top_p', 'top_k', 'seed', 'frequency_penalty', 'presence_penalty')
+        },
+    }
+    assert request == before
+
+
+@pytest.mark.parametrize('param', ['temperature', 'top_p', 'top_k', 'seed', 'frequency_penalty', 'presence_penalty'])
+def test_api_sampling_keeps_explicit_zero_and_ignores_none(payload, param):
+    request = {'model': 'local-model', 'messages': [], 'options': {param: 1, 'num_gpu': 0}}
+    assert payload.convert_payload_openai_to_ollama({**request, param: 0})['options'] == {
+        param: 0,
+        'num_gpu': 0,
+    }
+    assert payload.convert_payload_openai_to_ollama({**request, param: None})['options'] == {
+        param: 1,
+        'num_gpu': 0,
+    }
+    assert 'options' not in payload.convert_payload_openai_to_ollama(
+        {
+            'model': 'local-model',
+            'messages': [],
+            param: None,
+        }
+    )
+
+
+@pytest.mark.parametrize('limit', [0, 16])
+def test_max_completion_tokens_overrides_both_token_aliases_and_native_limit(payload, limit):
+    request = {
+        'model': 'local-model',
+        'messages': [],
+        'max_tokens': 8,
+        'max_completion_tokens': limit,
+        'options': {'max_tokens': 32, 'num_predict': 64, 'num_gpu': 0},
+    }
+    before = copy.deepcopy(request)
+    body = payload.convert_payload_openai_to_ollama(request)
+    assert body['options'] == {'num_predict': limit, 'num_gpu': 0}
+    assert 'max_completion_tokens' not in body
+    assert 'max_tokens' not in body
+    assert request == before
+
+
+def test_none_max_completion_tokens_preserves_existing_token_limit(payload):
+    request = {'model': 'local-model', 'messages': [], 'max_tokens': 8, 'max_completion_tokens': None}
+    assert payload.convert_payload_openai_to_ollama(request)['options'] == {'num_predict': 8}
+    request['options'] = {'num_predict': 64, 'num_gpu': 0}
+    assert payload.convert_payload_openai_to_ollama(request)['options'] == {'num_predict': 64, 'num_gpu': 0}
+
+
+def test_nested_ui_sampling_path_still_preserves_all_sampling_and_cpu_options(payload, apply_chat_params):
+    params = {
+        'temperature': 0,
+        'top_p': 0.8,
+        'top_k': 20,
+        'seed': 0,
+        'frequency_penalty': -0.5,
+        'presence_penalty': 0.5,
+        'num_gpu': 0,
+        'num_thread': 1,
+    }
+    request = {'model': 'local-model', 'messages': [], 'params': params}
+    body = payload.convert_payload_openai_to_ollama(apply_chat_params(request, {'owned_by': 'ollama'}))
+    assert body['options'] == params
+
+
 def test_custom_params_do_not_reintroduce_ui_flags_or_consume_shared_settings(payload):
     settings = {
         'temperature': 0.7,
